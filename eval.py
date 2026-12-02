@@ -15,6 +15,7 @@ model = model.to(device).eval()
 
 tag = 'TIC'
 folders = ['s1', 's2', 's3', 's4', 's5']
+pre_calibration = True
 # folders = ['s1']
 
 # Inference
@@ -63,16 +64,6 @@ if True:
         offset_t = torch.load(os.path.join(data_root, 'offset.pt'))
         offset_p = torch.load(os.path.join(data_root, f'pred_offset_{tag}.pt'))
 
-        # R_BS Err
-        offset_err = angle_diff(offset_p, offset_t)
-        result_offset_err.append(offset_err)
-
-        # R_G'G Err
-        drift_origin = drift_t.clone()
-        drift_t = to_ego_yaw(drift_t)
-        drift_err = angle_diff(drift_p, drift_t)
-        result_drift_err.append(drift_err)
-
         # Get GT bone orientations from pose
         gt_pose = torch.load(os.path.join(data_root, 'pose.pt'))
         gt_pose = axis_angle_to_rotation_matrix(gt_pose.reshape(-1, 3)).reshape(-1, 24, 3, 3)
@@ -88,6 +79,22 @@ if True:
         gt_acc = torch.load(os.path.join(data_root, 'acc_gt.pt')).reshape(-1, 6, 3, 1)
         imu_acc = torch.load(os.path.join(data_root, 'acc.pt')).reshape(-1, 6, 3, 1)
         tic_fix_acc = torch.load(os.path.join(data_root, f'acc_fix_{tag}.pt')).reshape(-1, 6, 3, 1)
+
+        if pre_calibration:
+            init_drift_t = drift_t[[0]].transpose(-2, -1)
+            init_offset_t = offset_t[[0]].transpose(-2, -1)
+            imu_acc = init_drift_t.matmul(imu_acc)
+            imu_bone = init_drift_t.matmul(imu_bone).matmul(init_offset_t[[0]])
+
+        # R_BS Err
+        offset_err = angle_diff(offset_p, offset_t)
+        result_offset_err.append(offset_err)
+
+        # R_G'G Err
+        drift_origin = drift_t.clone()
+        drift_t = to_ego_yaw(drift_t)
+        drift_err = angle_diff(drift_p, drift_t)
+        result_drift_err.append(drift_err)
 
         gt_yaw = get_ego_yaw(gt_bone)
         imu_yaw = get_ego_yaw(imu_bone)
@@ -123,21 +130,27 @@ if True:
     result_static_ame = torch.cat(result_static_ame, dim=0)
     result_dynamic_ame = torch.cat(result_dynamic_ame, dim=0)
     print('=====Results=====')
-    print('R_DG (drift) Err')
-    print(result_drift_err.mean(dim=0), '|', result_drift_err.mean())
+    # print('R_DG (drift) Err')
+    # print(result_drift_err.mean(dim=0), '|', result_drift_err.mean())
 
-    print('R_BS (offset) Err')
-    print(result_offset_err.mean(dim=0), '|', result_offset_err.mean())
+    # print('R_BS (offset) Err')
+    # print(result_offset_err.mean(dim=0), '|', result_offset_err.mean())
 
-    print('OME-static')
+    print('OME-PNP')
     print(result_static_ome.mean(dim=0), '|', result_static_ome.mean())
 
-    print('OME-dynamic')
+    print('OME-Ours')
     print(result_dynamic_ome.mean(dim=0), '|', result_dynamic_ome.mean())
 
-    print('AME-static')
+    print('AME-PNP')
     print(result_static_ame.mean(dim=0), '|', result_static_ame.mean())
 
-    print('AME-dynamic')
+    print('AME-Ours')
     print(result_dynamic_ame.mean(dim=0), '|', result_dynamic_ame.mean())
+
+    print('平均关节朝向测量误差-PNP：', f"{result_static_ome.mean().item():.2f}", '°')
+    print('平均关节朝向测量误差-动态校准：', f"{result_dynamic_ome.mean().item():.2f}", '°')
+    print('关节朝向测量误差下降比率：', f"{(result_static_ome.mean().item() - result_dynamic_ome.mean().item()) / result_static_ome.mean().item() * 100:.2f}", '%')
+    # print('平均关节加速度测量误差：', f"{result_dynamic_ame.mean().item():.2f}", 'm/s^2')
+    # print('各关节误差：'result_dynamic_ome.mean(dim=0), '| 平均值：', float(result_dynamic_ome.mean().item()), '度')
 

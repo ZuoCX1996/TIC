@@ -116,7 +116,6 @@ class IMUData(BaseDataset):
         data_dict_1['imu_rot'] = torch.cat([data_dict_1['imu_rot'], data_dict_2['imu_rot']], dim=0)
         data_dict_1['imu_acc'] = torch.cat([data_dict_1['imu_acc'], data_dict_2['imu_acc']], dim=0)
         data_dict_1['seg_info'] = data_dict_1['seg_info'] + data_dict_2['seg_info']
-
         return data_dict_1
     def data_index_2_seq_begin(self, data_index, n_seg):
         seg_index, inner_index = find_seg_index(index_info=self.data_index_info, data_index=data_index, n_seg=n_seg)

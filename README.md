@@ -58,7 +58,14 @@ Prepare AMASS and DIP-IMU dataset then run [data_preprocess.py](./data_preproces
 
 
 ## TIC Dataset
-The TIC dataset is available at https://www.dropbox.com/scl/fo/ggrvm8x2xjhu1m0pjomc9/ADClW3gbt4swggoulhndBKA?rlkey=bagguhrnze7fdvgr2toggce0v&st=p3fj8g1e&dl=0.
+The TIC dataset is available at
+
+Hugging Face: https://huggingface.co/datasets/ChengxuZuo/TIC_Dataset.
+
+DropBox: https://www.dropbox.com/scl/fo/ggrvm8x2xjhu1m0pjomc9/ADClW3gbt4swggoulhndBKA?rlkey=bagguhrnze7fdvgr2toggce0v&st=p3fj8g1e&dl=0.
+
+Baidu Netdisk: https://pan.baidu.com/s/1_v0H74UBuk7jNgHQFRlZ-w?pwd=p2hy (extraction code: p2hy).
+
 
 The data was collected from 5 subjects (s1~s5).
 For each subject, the dataset provides:
